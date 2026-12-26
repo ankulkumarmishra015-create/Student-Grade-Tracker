@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduManage Pro</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+:root{
+--bg:#f1f5f9;
+--card:#ffffff;
+--text:#172033;
+--muted:#64748b;
+--primary:#4f46e5;
+--border:#e2e8f0;
+}
+
+body{
+font-family:Arial,sans-serif;
+background:var(--bg);
+color:var(--text);
+transition:.3s;
+}
+
+body.dark{
+--bg:#0f172a;
+--card:#1e293b;
+--text:#f8fafc;
+--muted:#94a3b8;
+--border:#334155;
+}
+
+.sidebar{
+width:245px;
+height:100vh;
+position:fixed;
+background:#111827;
+color:white;
+padding:25px 18px;
+}
+
+.logo{
+font-size:23px;
+font-weight:bold;
+margin-bottom:40px;
+color:#818cf8;
+}
+
+.sidebar a{
+display:block;
+padding:14px;
+margin:8px 0;
+border-radius:8px;
+color:#cbd5e1;
+text-decoration:none;
+cursor:pointer;
+}
+
+.sidebar a:hover,.sidebar a.active{
+background:#3730a3;
+color:white;
+}
+
+.main{
+margin-left:245px;
+padding:25px;
+}
+
+.topbar{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:15px;
+margin-bottom:30px;
+flex-wrap:wrap;
+}
+
+.topbar button{
+padding:10px 15px;
+border:0;
+border-radius:8px;
+cursor:pointer;
+}
+
+.welcome{
+background:linear-gradient(120deg,#4338ca,#818cf8);
+color:white;
+padding:30px;
+border-radius:15px;
+margin-bottom:25px;
+}
+
+.welcome h1{margin-bottom:10px}
+
+.stats{
+display:grid;
+grid-template-columns:repeat(4,1fr);
+gap:18px;
+margin-bottom:25px;
+}
+
+.card{
+background:var(--card);
+padding:23px;
+border-radius:13px;
+border:1px solid var(--border);
+}
+
+.card p{color:var(--muted)}
+.card h2{
+font-size:30px;
+margin-top:12px;
+color:#6366f1;
+}
+
+.panel{
+background:var(--card);
+padding:22px;
+border-radius:13px;
+border:1px solid var(--border);
+margin-bottom:25px;
+}
+
+.panel h2{margin-bottom:20px}
+
+.form{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:13px;
+}
+
+input,select{
+padding:12px;
+width:100%;
+border:1px solid var(--border);
+border-radius:8px;
+background:var(--bg);
+color:var(--text);
+outline:none;
+}
+
+button{
+cursor:pointer;
+border:0;
+border-radius:7px;
+padding:11px 15px;
+font-weight:bold;
+}
+
+.primary{background:#4f46e5;color:white}
+.danger{background:#fee2e2;color:#dc2626}
+.secondary{background:#e0e7ff;color:#3730a3}
+
+.actions{
+display:flex;
+gap:8px;
+flex-wrap:wrap;
+margin-top:15px;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+min-width:850px;
+}
+
+th,td{
+padding:14px;
+text-align:left;
+border-bottom:1px solid var(--border);
+font-size:13px;
+}
+
+th{color:var(--muted)}
+.table-wrap{overflow-x:auto}
+
+.status{
+padding:6px 9px;
+border-radius:20px;
+background:#dcfce7;
+color:#15803d;
+font-weight:bold;
+}
+
+.absent{background:#fee2e2;color:#dc2626}
+
+.progress{
+background:#e2e8f0;
+height:8px;
+border-radius:10px;
+overflow:hidden;
+}
+
+.progress div{
+height:100%;
+background:#6366f1;
+}
+
+.chart{
+display:flex;
+align-items:end;
+gap:15px;
+height:170px;
+padding:15px 0;
+}
+
+.bar{
+flex:1;
+background:linear-gradient(#818cf8,#4f46e5);
+border-radius:7px 7px 0 0;
+position:relative;
+min-height:4px;
+}
+
+.bar span{
+position:absolute;
+bottom:-25px;
+left:50%;
+transform:translateX(-50%);
+font-size:11px;
+}
+
+.modal{
+display:none;
+position:fixed;
+inset:0;
+background:#0009;
+align-items:center;
+justify-content:center;
+padding:15px;
+z-index:10;
+}
+
+.modal-content{
+background:var(--card);
+padding:25px;
+border-radius:15px;
+width:500px;
+max-width:100%;
+}
+
+.modal-content input,.modal-content select{
+margin:8px 0;
+}
+
+.close{
+float:right;
+background:#fee2e2;
+color:red;
+}
+
+@media(max-width:900px){
+.sidebar{width:70px;padding:20px 8px}
+.logo{font-size:0}
+.logo:first-letter{font-size:25px}
+.sidebar a{text-align:center;font-size:0}
+.sidebar a:first-letter{font-size:19px}
+.main{margin-left:70px;padding:15px}
+.stats{grid-template-columns:repeat(2,1fr)}
+.form{grid-template-columns:1fr 1fr}
+}
+
+@media(max-width:550px){
+.stats{grid-template-columns:1fr 1fr}
+.form{grid-template-columns:1fr}
+.welcome h1{font-size:22px}
+}
+</style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+<div class="logo">🎓 EduManage</div>
+<a class="active" onclick="showPage('dashboard')">🏠 Dashboard</a>
+<a onclick="showPage('students')">👨‍🎓 Students</a>
+<a onclick="showPage('attendance')">📅 Attendance</a>
+<a onclick="showPage('results')">📊 Results</a>
+<a onclick="showPage('fees')">💰 Fees</a>
+<a onclick="showPage('settings')">⚙️ Settings</a>
+</aside>
+
+<main class="main">
+
+<div class="topbar">
+<div>
+<h2 id="pageTitle">Dashboard</h2>
+<p style="color:var(--muted);margin-top:5px">
+EduManage Pro | Admin Panel
+</p>
+</div>
+<div>
+<button onclick="toggleTheme()">🌙 Theme</button>
+<button class="primary" onclick="openModal()">+ Add Student</button>
+</div>
+</div>
+
+<section id="dashboard">
+
+<div class="welcome">
+<h1>Welcome to EduManage Pro!</h1>
+<p>Manage your entire student database from one dashboard.</p>
+</div>
+
+<div class="stats">
+<div class="card"><p>Total Students</p><h2 id="total">0</h2></div>
+<div class="card"><p>Present Students</p><h2 id="present">0</h2></div>
+<div class="card"><p>Total Courses</p><h2 id="courses">0</h2></div>
+<div class="card"><p>Average Marks</p><h2 id="average">0</h2></div>
+</div>
+
+<div class="panel">
+<h2>📈 Academic Performance</h2>
+<div class="chart" id="chart"></div>
+</div>
+
+<div class="panel">
+<h2>Recent Students</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Name</th><th>Roll</th><th>Course</th><th>Marks</th></tr>
+</thead>
+<tbody id="recent"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section id="students" style="display:none">
+<div class="panel">
+<h2>👨‍🎓 Student Management</h2>
+<input id="search" placeholder="Search student..." oninput="render()">
+<br><br>
+<select id="filter" onchange="render()">
+<option value="">All Courses</option>
+</select>
+<br><br>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Name</th><th>Roll</th><th>Email</th>
+<th>Course</th><th>Marks</th><th>Actions</th>
+</tr>
+</thead>
+<tbody id="studentList"></tbody>
+</table>
+</div>
+<br>
+<button class="primary" onclick="exportCSV()">⬇ Export CSV</button>
+</div>
+</section>
+
+<section id="attendance" style="display:none">
+<div class="panel">
+<h2>📅 Attendance Management</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Name</th><th>Roll</th><th>Attendance</th><th>Status</th></tr>
+</thead>
+<tbody id="attendanceList"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section id="results" style="display:none">
+<div class="panel">
+<h2>📊 Examination Results</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Name</th><th>Roll</th><th>Marks</th><th>Grade</th></tr>
+</thead>
+<tbody id="resultsList"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section id="fees" style="display:none">
+<div class="panel">
+<h2>💰 Fee Management</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Name</th><th>Roll</th><th>Fee Amount</th><th>Status</th></tr>
+</thead>
+<tbody id="feesList"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section id="settings" style="display:none">
+<div class="panel">
+<h2>⚙️ Settings</h2>
+<p>EduManage Pro Dashboard</p>
+<br>
+<button class="primary" onclick="exportCSV()">Export Data</button>
+<button class="danger" onclick="clearData()">Delete All Data</button>
+</div>
+</section>
+
+</main>
+
+<div class="modal" id="modal">
+<div class="modal-content">
+<button class="close" onclick="closeModal()">✕</button>
+<h2 id="modalTitle">Add New Student</h2>
+
+<form id="studentForm">
+<input id="name" placeholder="Full Name" required>
+<input id="roll" placeholder="Roll Number" required>
+<input id="email" type="email" placeholder="Email Address" required>
+<input id="course" placeholder="Course" required>
+<input id="marks" type="number" placeholder="Marks (0-100)" min="0" max="100" value="0" required>
+<input id="fee" type="number" placeholder="Fee Amount" min="0" value="0" required>
+
+<button class="primary" type="submit" style="width:100%">
+Save Student
+</button>
+</form>
+</div>
+</div>
+
+<script>
+let students=JSON.parse(localStorage.getItem("eduPro")||"[]");
+let editId=null;
+
+const $=id=>document.getElementById(id);
+
+function save(){
+localStorage.setItem("eduPro",JSON.stringify(students));
+render();
+}
+
+function grade(m){
+return m>=90?"A+":m>=80?"A":m>=70?"B":m>=60?"C":m>=40?"D":"F";
+}
+
+function showPage(page){
+["dashboard","students","attendance","results","fees","settings"]
+.forEach(p=>$(p).style.display=p===page?"block":"none");
+
+$("pageTitle").innerText=page.charAt(0).toUpperCase()+page.slice(1);
+document.querySelectorAll(".sidebar a").forEach(a=>a.classList.remove("active"));
+event?.currentTarget?.classList.add("active");
+}
+
+function toggleTheme(){
+document.body.classList.toggle("dark");
+localStorage.setItem("eduTheme",document.body.classList.contains("dark")?"dark":"light");
+}
+
+function openModal(id=null){
+editId=id;
+$("studentForm").reset();
+$("modalTitle").innerText=id?"Update Student":"Add New Student";
+
+if(id!==null){
+let s=students.find(x=>x.id===id);
+if(!s)return;
+["name","roll","email","course","marks","fee"].forEach(k=>$(k).value=s[k]);
+}
+
+$("modal").style.display="flex";
+}
+
+function closeModal(){
+$("modal").style.display="none";
+editId=null;
+}
+
+$("studentForm").addEventListener("submit",e=>{
+e.preventDefault();
+
+let data={
+name:$("name").value.trim(),
+roll:$("roll").value.trim(),
+email:$("email").value.trim(),
+course:$("course").value.trim(),
+marks:Number($("marks").value),
+fee:Number($("fee").value)
+};
+
+if(students.some(s=>s.roll===data.roll&&s.id!==editId)){
+alert("Roll number already exists!");
+return;
+}
+
+if(editId!==null){
+students=students.map(s=>s.id===editId?{...s,...data}:s);
+}else{
+students.push({
+...data,id:Date.now(),attendance:"Present",
+attendancePercent:100,feeStatus:"Unpaid"
+});
+}
+
+save();
+closeModal();
+});
+
+function deleteStudent(id){
+if(confirm("Delete this student?")){
+students=students.filter(s=>s.id!==id);
+save();
+}
+}
+
+function changeAttendance(id,value){
+students=students.map(s=>s.id===id?{
+...s,
+attendance:value,
+attendancePercent:Math.min(100,Math.max(0,
+(s.attendancePercent??100)+(value==="Present"?1:-1)))
+}:s);
+save();
+}
+
+function changeFee(id,value){
+students=students.map(s=>s.id===id?{...s,feeStatus:value}:s);
+save();
+}
+
+function render(){
+let q=($("search")?.value||"").toLowerCase();
+let f=$("filter")?.value||"";
+
+let filtered=students.filter(s=>
+(s.name+" "+s.roll+" "+s.course).toLowerCase().includes(q)&&
+(!f||s.course===f)
+);
+
+$("total").innerText=students.length;
+$("present").innerText=students.filter(s=>s.attendance==="Present").length;
+$("courses").innerText=new Set(students.map(s=>s.course)).size;
+
+$("average").innerText=students.length?
+(students.reduce((a,s)=>a+s.marks,0)/students.length).toFixed(1):0;
+
+$("studentList").innerHTML=filtered.map(s=>`
+<tr>
+<td>${esc(s.name)}</td>
+<td>${esc(s.roll)}</td>
+<td>${esc(s.email)}</td>
+<td>${esc(s.course)}</td>
+<td>${s.marks}</td>
+<td>
+<button class="secondary" onclick="openModal(${s.id})">Edit</button>
+<button class="danger" onclick="deleteStudent(${s.id})">Delete</button>
+</td>
+</tr>`).join("")||"<tr><td colspan='6'>No Students Found</td></tr>";
+
+$("attendanceList").innerHTML=students.map(s=>`
+<tr>
+<td>${esc(s.name)}</td>
+<td>${esc(s.roll)}</td>
+<td>
+<select onchange="changeAttendance(${s.id},this.value)">
+<option ${s.attendance==="Present"?"selected":""}>Present</option>
+<option ${s.attendance==="Absent"?"selected":""}>Absent</option>
+</select>
+</td>
+<td><span class="status ${s.attendance==="Absent"?"absent":""}">${s.attendance}</span></td>
+</tr>`).join("");
+
+$("resultsList").innerHTML=students.map(s=>`
+<tr><td>${esc(s.name)}</td><td>${esc(s.roll)}</td>
+<td>${s.marks}</td><td>${grade(s.marks)}</td></tr>
+`).join("");
+
+$("feesList").innerHTML=students.map(s=>`
+<tr><td>${esc(s.name)}</td><td>${esc(s.roll)}</td>
+<td>₹${s.fee}</td>
+<td><select onchange="changeFee(${s.id},this.value)">
+<option ${s.feeStatus==="Paid"?"selected":""}>Paid</option>
+<option ${s.feeStatus==="Unpaid"?"selected":""}>Unpaid</option>
+</select></td></tr>
+`).join("");
+
+let courses=[...new Set(students.map(s=>s.course))];
+let old=$("filter").value;
+$("filter").innerHTML='<option value="">All Courses</option>'+
+courses.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("");
+$("filter").value=courses.includes(old)?old:"";
+
+$("recent").innerHTML=students.slice(-5).reverse().map(s=>
+`<tr><td>${esc(s.name)}</td><td>${esc(s.roll)}</td>
+<td>${esc(s.course)}</td><td>${s.marks}</td></tr>`
+).join("")||"<tr><td colspan='4'>No Students Added</td></tr>";
+
+$("chart").innerHTML=courses.slice(0,6).map(c=>{
+let group=students.filter(s=>s.course===c);
+let avg=group.reduce((a,s)=>a+s.marks,0)/group.length;
+return `<div class="bar" style="height:${Math.max(4,avg)}%">
+<span>${esc(c)}</span></div>`;
+}).join("");
+}
+
+function esc(v){
+return String(v).replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+})[c]);
+}
+
+function exportCSV(){
+let rows=[["Name","Roll","Email","Course","Marks","Fee","Attendance","Fee Status"],
+...students.map(s=>[s.name,s.roll,s.email,s.course,s.marks,s.fee,s.attendance,s.feeStatus])];
+
+let csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n");
+let blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+let a=document.createElement("a");
+a.href=URL.createObjectURL(blob);
+a.download="EduManage_Students.csv";
+a.click();
+URL.revokeObjectURL(a.href);
+}
+
+function clearData(){
+if(confirm("Delete ALL student data permanently?")){
+students=[];
+save();
+}
+}
+
+if(localStorage.getItem("eduTheme")==="dark")
+document.body.classList.add("dark");
+
+render();
+</script>
+
+</body>
+</html>
